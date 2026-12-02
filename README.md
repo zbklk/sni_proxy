@@ -111,13 +111,13 @@ bash /tmp/install-sniproxy-standalone.sh --check
 
 **服务正常但无法访问：**检查客户端使用的 DNS、AdGuard Home 返回的入口 IP、防火墙/安全组、域名是否在反代允许清单内，以及反代服务器本身能否访问目标网站。SNIProxy 服务器必须能解析到网站真实地址，不能解析回自身。
 
-**旧配置没有更新为 583 个域名：**这是保留现有配置的预期行为。新安装才使用内置默认清单；已有服务器如需调整域名，应备份并编辑 `/root/sniproxy/config.yaml` 后重启服务。不要直接用 AdGuard Home 规则文本覆盖 YAML 配置。
+**旧配置没有更新为 589 个域名：**这是保留现有配置的预期行为。新安装才使用内置默认清单；已有服务器如需调整域名，应备份并编辑 `/root/sniproxy/config.yaml` 后重启服务。不要直接用 AdGuard Home 规则文本覆盖 YAML 配置。
 
 ## 安装行为
 
 - 固定备份版本 **v1.0.7**，amd64、arm64 安装包 SHA-256 已与官方发布摘要比对。
 - 下载地址固定到本仓库的提交，避免安装过程中不同版本混用；安装包和默认配置还会校验 SHA-256。
-- 安装目录 `/root/sniproxy`，新安装使用默认配置的 **583 个域名**，监听 TCP 443。
+- 安装目录 `/root/sniproxy`，新安装使用默认配置的 **589 个域名**，监听 TCP 443。
 - 已有 `/root/sniproxy/config.yaml` 时保留，避免覆盖个人配置；程序、配置和已有服务文件会备份到 `/root/sniproxy/backups/`。
 - 下载和校验完成后才停止旧服务。安装或启动失败会尝试恢复备份；强制关机、kill -9 等无法捕获的中断不保证自动恢复。
 - 安装后开机自启。日志写入 systemd journal，通过 `journalctl -u sniproxy -f` 查看。
@@ -126,14 +126,30 @@ bash /tmp/install-sniproxy-standalone.sh --check
 
 ## 与 AdGuard Home 配合
 
-AdGuard Home 离线规则生成器填入这台 **SNIProxy 服务器的 IP**。AdGuard Home 重写 DNS，SNIProxy 转发 HTTPS 流量。生成器已备份的域名与新安装默认配置的域名一致。
+AdGuard Home 离线规则生成器填入这台 **SNIProxy 服务器的 IP**。AdGuard Home 重写 DNS，SNIProxy 转发 HTTPS 流量。下载本仓库的 [AdGuard Home 离线规则生成器](adguard-rules.html)，保存 HTML 后在浏览器打开，无需联网。其 589 个域名与新安装默认配置一致。以前保存的旧生成器请换成此版本。
 
-入口服务器的出口条件决定实际访问能力；安装成功不代表所有平台解锁成功。域名清单是 2026-09-07 的快照。
+入口服务器的出口条件决定实际访问能力；安装成功不代表所有平台解锁成功。域名清单基于 2026-09-07 快照，并于 2026-12-02 对照上游新增 6 条规则；保留现有规则，不纳入单标签 `bbc`。
+
+## 已安装服务器如何补充 2026-12-02 的 6 条规则
+
+独立安装器会保留已有配置。先备份 `/root/sniproxy/config.yaml`，再将以下缺少的条目加入现有 `rules` 列表（沿用原有缩进，不重复添加）：
+
+```yaml
+  - signaler-pa.clients6.google.com
+  - geminiweb-pa.clients.google.com
+  - geminiweb-pa.clients6.google.com
+  - webchannel-alkalimakersuite-pa.clients6.google.com
+  - melonbooks.co.jp
+  - discoveryplus.in
+```
+
+运行 `sudo systemctl restart sniproxy` 并检查 `sudo systemctl status sniproxy --no-pager`。同时使用新版离线生成器同步 AdGuard Home 的 DNS 重写规则。
 
 ## 仓库文件
 
 - `install_standalone.sh`：推荐的新独立安装入口。
 - `default-config.yaml`：新安装默认使用的配置。
+- `adguard-rules.html`：与默认配置同步的离线 DNS 重写规则生成器。
 - `vendor/`：固定版本的两个安装包、对应源码、许可证及摘要。
 - 原有 `install_sniproxy.sh`、`config.yaml` 保留，旧入口仍依赖上游下载；请使用本文新命令。
 
@@ -143,4 +159,4 @@ AdGuard Home 离线规则生成器填入这台 **SNIProxy 服务器的 IP**。Ad
 
 程序：https://github.com/XIU2/SNIProxy （GPL-3.0），对应源码及许可证已保存在 `vendor/`，无需依赖原仓库获取本次备份源码。
 
-域名快照：https://dnsconfig.072899.xyz/ 2026-09-07 全选输出。新安装脚本为独立实现；原有文件保留。
+域名快照：https://dnsconfig.072899.xyz/ 2026-09-07 全选输出；2026-12-02 对照 [1-Stream 上游域名库](https://github.com/1-stream/1stream-public-utils/blob/main/stream.text.list) 补充 6 条。新安装脚本为独立实现；原有文件保留。
