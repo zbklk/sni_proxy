@@ -2,10 +2,10 @@
 # Standalone installer for zbklk/sni_proxy. Assets are pinned to an immutable commit.
 set -Eeuo pipefail
 umask 077
-BASE_URL='https://raw.githubusercontent.com/zbklk/sni_proxy/9a294f2164859e18699f1c8f91d13f195c2a6dde'
+BASE_URL='https://raw.githubusercontent.com/zbklk/sni_proxy/07ad46cdf664b90b52a9bf440775fccf271db15a'
 INSTALL_DIR='/root/sniproxy'
 UNIT='/etc/systemd/system/sniproxy.service'
-CONFIG_SHA='bd971bb2646e82490479d2e0f013e4a571efbf807c2e5913e2ffb78f5ff7654b'
+CONFIG_SHA='9bd7296fab9339eb300228776466357098a6495238f3aabb2286c838674ff626'
 CHECK_ONLY=0
 case "${1:-}" in
   --check) CHECK_ONLY=1 ;;
